@@ -28,7 +28,9 @@ type App struct {
 	dbFilePath     string
 	songBookDir    string
 	urlDomain      string
+	statusMu       sync.RWMutex
 	status         AppStatus
+	saveMu         sync.Mutex
 	logFile        *os.File
 	testRun        bool
 	varhanyBaseURL string
@@ -202,13 +204,15 @@ func (a *App) ResetData() error {
 	}
 
 	// Reset status to force re-download
-	a.status = AppStatus{
-		Sorting:           Title,
-		BuildVersion:      buildVersion,
-		WebResourcesReady: false,
-		SongsReady:        false,
-		DatabaseReady:     false,
-	}
+	a.withStatus(func(s *AppStatus) {
+		*s = AppStatus{
+			Sorting:           Title,
+			BuildVersion:      buildVersion,
+			WebResourcesReady: false,
+			SongsReady:        false,
+			DatabaseReady:     false,
+		}
+	})
 	a.saveStatus()
 
 	// Reinitialize database schema after deletion
@@ -220,8 +224,15 @@ func (a *App) ResetData() error {
 }
 
 func (a *App) saveStatus() {
-	a.status.LastSave = time.Now().UTC().Format(time.RFC3339)
-	a.serializeToYaml("status.yaml", &a.status)
+	a.saveMu.Lock()
+	defer a.saveMu.Unlock()
+
+	var snapshot AppStatus
+	a.withStatus(func(s *AppStatus) {
+		s.LastSave = time.Now().UTC().Format(time.RFC3339)
+		snapshot = *s
+	})
+	a.serializeToYaml("status.yaml", &snapshot)
 }
 
 func (a *App) SaveSorting(sorting SortingOption) {
@@ -229,16 +240,23 @@ func (a *App) SaveSorting(sorting SortingOption) {
 	if normalized != sorting {
 		slog.Warn("Received unsupported sorting option, defaulting to entry", "requested", sorting, "normalized", normalized)
 	}
-	if normalized != a.status.Sorting {
-		slog.Info(fmt.Sprintf("Sorting changed from %s to %s", a.status.Sorting, normalized))
-		a.status.Sorting = normalized
+	var previous SortingOption
+	changed := false
+	a.withStatus(func(s *AppStatus) {
+		previous = s.Sorting
+		changed = normalized != previous
+		if changed {
+			s.Sorting = normalized
+		}
+	})
+	if changed {
+		slog.Info(fmt.Sprintf("Sorting changed from %s to %s", previous, normalized))
 		a.saveStatus()
 	}
 }
 
 func (a *App) GetStatus() AppStatus {
-	a.status.BuildVersion = buildVersion
-	return a.status
+	return a.readStatus()
 }
 
 // Projection control methods that emit events

@@ -17,26 +17,40 @@ func (a *App) reconcileStoredStatus() {
 	webResourcesReady := a.hasPdfSources()
 
 	updated := false
+	flagsChanged := false
+	sortingInvalid := false
+	previousSorting := SortingOption("")
+	needsSupplementalDownload := false
 
-	if songsReady != a.status.SongsReady || databaseReady != a.status.DatabaseReady || webResourcesReady != a.status.WebResourcesReady {
+	a.withStatus(func(s *AppStatus) {
+		flagsChanged = songsReady != s.SongsReady || databaseReady != s.DatabaseReady || webResourcesReady != s.WebResourcesReady
+		previousSorting = s.Sorting
+		sortingInvalid = !isValidSortingOption(previousSorting)
+		if flagsChanged {
+			s.SongsReady = songsReady
+			s.DatabaseReady = databaseReady
+			s.WebResourcesReady = webResourcesReady
+			updated = true
+		}
+		if sortingInvalid {
+			s.Sorting = Entry
+			updated = true
+		}
+		needsSupplementalDownload = s.SongsReady && !s.WebResourcesReady
+	})
+
+	if flagsChanged {
 		slog.Info("Reconciling stored status flags", "songsReady", songsReady, "databaseReady", databaseReady, "webResourcesReady", webResourcesReady)
-		a.status.SongsReady = songsReady
-		a.status.DatabaseReady = databaseReady
-		a.status.WebResourcesReady = webResourcesReady
-		updated = true
 	}
-
-	if !isValidSortingOption(a.status.Sorting) {
-		slog.Info("Resetting invalid sorting option", "value", a.status.Sorting)
-		a.status.Sorting = Entry
-		updated = true
+	if sortingInvalid {
+		slog.Info("Resetting invalid sorting option", "value", previousSorting)
 	}
 
 	if updated {
 		a.saveStatus()
 	}
 
-	if a.status.SongsReady && !a.status.WebResourcesReady {
+	if needsSupplementalDownload {
 		a.ensureBackgroundSupplementalDownload()
 	}
 }

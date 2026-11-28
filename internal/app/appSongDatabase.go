@@ -750,7 +750,7 @@ order by ` + orderColumn + `, v.name`
 		return nil
 	})
 	if err != nil {
-		a.status.DatabaseReady = false
+		a.withStatus(func(s *AppStatus) { s.DatabaseReady = false })
 	}
 	return result, err
 }
@@ -804,7 +804,7 @@ order by ` + orderColumn
 		return nil
 	})
 	if err != nil {
-		a.status.DatabaseReady = false
+		a.withStatus(func(s *AppStatus) { s.DatabaseReady = false })
 	}
 	return result, err
 }

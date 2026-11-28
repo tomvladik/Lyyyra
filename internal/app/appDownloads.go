@@ -160,7 +160,7 @@ func (a *App) downloadSupplementalPDFs() error {
 }
 
 func (a *App) startSupplementalDownload() <-chan error {
-	if a.status.WebResourcesReady || len(SupplementalPDFs) == 0 {
+	if a.readStatus().WebResourcesReady || len(SupplementalPDFs) == 0 {
 		return nil
 	}
 
@@ -200,7 +200,7 @@ func (a *App) ensureBackgroundSupplementalDownload() {
 			slog.Warn("Background supplemental PDF download failed", "error", err)
 			return
 		}
-		a.status.WebResourcesReady = true
+		a.withStatus(func(s *AppStatus) { s.WebResourcesReady = true })
 		a.saveStatus()
 	}()
 }
@@ -301,7 +301,7 @@ func (a *App) DownloadEz() error {
 	supplementalErrCh := a.startSupplementalDownload()
 
 	// Download EZ songbook
-	if !a.status.SongsReady && !a.testRun {
+	if !a.readStatus().SongsReady && !a.testRun {
 		err = a.DownloadSongBase()
 		if err != nil {
 			a.clearProgress()
@@ -314,16 +314,18 @@ func (a *App) DownloadEz() error {
 			// Don't fail the whole process if KK download fails
 		}
 
-		a.status.SongsReady = true
-		a.status.DatabaseReady = false
+		a.withStatus(func(s *AppStatus) {
+			s.SongsReady = true
+			s.DatabaseReady = false
+		})
 		a.saveStatus()
 	}
 
-	if !a.status.DatabaseReady {
+	if !a.readStatus().DatabaseReady {
 		a.updateProgressKey("progress.fillingDatabase", 0, 0, 0)
 
 		a.FillDatabase()
-		a.status.DatabaseReady = true
+		a.withStatus(func(s *AppStatus) { s.DatabaseReady = true })
 		a.saveStatus()
 	}
 
@@ -332,7 +334,7 @@ func (a *App) DownloadEz() error {
 			a.clearProgress()
 			return err
 		}
-		a.status.WebResourcesReady = true
+		a.withStatus(func(s *AppStatus) { s.WebResourcesReady = true })
 		a.saveStatus()
 
 		// Process PDF files after download
@@ -345,7 +347,7 @@ func (a *App) DownloadEz() error {
 		if err := a.ProcessVarhanyPDFs(); err != nil {
 			slog.Warn("Error processing varhany PDFs", "error", err)
 		}
-	} else if a.status.WebResourcesReady {
+	} else if a.readStatus().WebResourcesReady {
 		// Ensure optional sheet files are processed for existing installations.
 		a.updateProgressKey("progress.downloadingOrganSheets", 90, 0, 0)
 		if err := a.ProcessVarhanyPDFs(); err != nil {
