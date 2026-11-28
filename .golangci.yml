@@ -6,6 +6,8 @@ linters:
       exclude-functions:
         - (*database/sql.DB).Close
         - (*database/sql.Rows).Close
+        - (*database/sql.Stmt).Close
+        - (*archive/zip.ReadCloser).Close
         - (*os.File).Close
         - (io.Closer).Close
         - os.Remove

@@ -14,7 +14,7 @@ func unzip(zipFile, destination string) error {
 	if err != nil {
 		return err
 	}
-	defer r.Close() //nolint:errcheck
+	defer r.Close()
 
 	for _, file := range r.File {
 		// Decode CP852-encoded names (common in Czech/Central European zips)

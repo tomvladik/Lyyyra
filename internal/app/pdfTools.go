@@ -480,7 +480,7 @@ func (a *App) updateSongFilenames(songFiles map[int]string, column string) error
 		if err != nil {
 			return err
 		}
-		defer stmt.Close() //nolint:errcheck
+		defer stmt.Close()
 
 		for entry, filename := range songFiles {
 			if _, err := stmt.Exec(filename, entry); err != nil {
