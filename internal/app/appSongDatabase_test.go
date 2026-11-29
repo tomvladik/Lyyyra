@@ -908,3 +908,134 @@ func TestAddColumnIfNotExists(t *testing.T) {
 		t.Fatalf("addColumnIfNotExists failed on second attempt: %v", err)
 	}
 }
+
+func TestNewSongSearchFilterNormalizesWhitespace(t *testing.T) {
+	typed := newSongSearchFilter("otce i syna", "")
+	if typed.searchLike != "%otce i syna%" {
+		t.Errorf("typed searchLike = %q, want %q", typed.searchLike, "%otce i syna%")
+	}
+
+	pasted := newSongSearchFilter("z\u00A0Otce i\u00A0Syna ", "")
+	if pasted.searchLike != "%z Otce i Syna%" {
+		t.Errorf("pasted searchLike = %q, want %q", pasted.searchLike, "%z Otce i Syna%")
+	}
+}
+
+func TestMigrateToV4NormalizesSearchColumns(t *testing.T) {
+	dbFile, err := os.CreateTemp("", "testdb_*.sqlite")
+	if err != nil {
+		t.Fatalf("Failed to create temp database: %v", err)
+	}
+	dbPath := dbFile.Name()
+	if err := dbFile.Close(); err != nil {
+		t.Fatalf("Failed to close temp database: %v", err)
+	}
+	defer os.Remove(dbPath)
+
+	db, err := sql.Open("sqlite3", dbPath)
+	if err != nil {
+		t.Fatalf("Failed to open database: %v", err)
+	}
+	defer db.Close()
+
+	app := &App{}
+	for _, migrate := range []func(*sql.DB) error{app.createSchemaV1, app.migrateToV2, app.migrateToV3} {
+		if err := migrate(db); err != nil {
+			t.Fatalf("schema preparation failed: %v", err)
+		}
+	}
+
+	result, err := db.Exec(
+		`INSERT INTO songs (title, title_d, verse_order, entry, entry_text) VALUES (?, ?, ?, ?, ?)`,
+		"z\u00A0Otce i\u00A0Syna ", "z\u00A0Otce i\u00A0Syna ", "", 347, "347",
+	)
+	if err != nil {
+		t.Fatalf("Failed to insert song: %v", err)
+	}
+	songID, err := result.LastInsertId()
+	if err != nil {
+		t.Fatalf("Failed to get song id: %v", err)
+	}
+
+	if _, err := db.Exec(
+		`INSERT INTO authors (song_id, author_type, author_value, author_value_d) VALUES (?, ?, ?, ?)`,
+		songID, "words", "Jan\u00A0Nov\u00E1k", "Jan\u00A0Nov\u00E1k",
+	); err != nil {
+		t.Fatalf("Failed to insert author: %v", err)
+	}
+
+	if _, err := db.Exec(
+		`INSERT INTO verses (song_id, name, lines, lines_d) VALUES (?, ?, ?, ?)`,
+		songID, "v1", "a\u00A0posm\u00EDv\u00E1n\u00ED", "a\u00A0posm\u00EDv\u00E1n\u00ED",
+	); err != nil {
+		t.Fatalf("Failed to insert verse: %v", err)
+	}
+
+	if err := app.migrateToV4(db); err != nil {
+		t.Fatalf("migrateToV4 failed: %v", err)
+	}
+
+	tests := []struct {
+		query string
+		want  string
+	}{
+		{query: `SELECT title_d FROM songs WHERE id = ?`, want: "z Otce i Syna"},
+		{query: `SELECT author_value_d FROM authors WHERE song_id = ?`, want: "Jan Novak"},
+		{query: `SELECT lines_d FROM verses WHERE song_id = ?`, want: "a posmivani"},
+	}
+	for _, test := range tests {
+		var got string
+		if err := db.QueryRow(test.query, songID).Scan(&got); err != nil {
+			t.Fatalf("Failed to read normalized value: %v", err)
+		}
+		if got != test.want {
+			t.Errorf("normalized value = %q, want %q", got, test.want)
+		}
+	}
+
+	var version int
+	if err := db.QueryRow(`SELECT MAX(version) FROM schema_version`).Scan(&version); err != nil {
+		t.Fatalf("Failed to read schema version: %v", err)
+	}
+	if version != 4 {
+		t.Errorf("schema version = %d, want 4", version)
+	}
+}
+
+func TestGetSongsMatchesNormalizedWhitespace(t *testing.T) {
+	app := setupTestDB(t)
+	defer teardownTestDB(app)
+
+	err := app.withDB(func(db *sql.DB) error {
+		title := "z\u00A0Otce i\u00A0Syna "
+		result, err := db.Exec(
+			`INSERT INTO songs (songbook_acronym, title, title_d, verse_order, entry, entry_text) VALUES (?, ?, ?, ?, ?, ?)`,
+			"EZ", title, removeDiacritics(title), "", 347, "347",
+		)
+		if err != nil {
+			return err
+		}
+		songID, err := result.LastInsertId()
+		if err != nil {
+			return err
+		}
+
+		lines := "z\u00A0Otce i\u00A0Syna \u00A0amen"
+		_, err = db.Exec(
+			`INSERT INTO verses (song_id, name, lines, lines_d) VALUES (?, ?, ?, ?)`,
+			songID, "v1", lines, removeDiacritics(lines),
+		)
+		return err
+	})
+	if err != nil {
+		t.Fatalf("Failed to insert test song: %v", err)
+	}
+
+	songs, err := app.GetSongs("entry", "otce i syna", "")
+	if err != nil {
+		t.Fatalf("GetSongs failed: %v", err)
+	}
+	if len(songs) != 1 {
+		t.Fatalf("GetSongs returned %d songs, want 1", len(songs))
+	}
+}

@@ -145,10 +145,26 @@ func parseXmlSongKK(xmlFilePath string) (*SongKK, error) {
 	return &song, nil
 }
 
-// removeDiacritics removes accents from a UTF-8 string
+// removeDiacritics normalises whitespace and removes accents from a UTF-8 string
 func removeDiacritics(s string) string {
+	var normalized strings.Builder
+	pendingSpace := false
+	for _, r := range s {
+		if unicode.IsSpace(r) {
+			if normalized.Len() > 0 {
+				pendingSpace = true
+			}
+			continue
+		}
+		if pendingSpace {
+			normalized.WriteRune(' ')
+			pendingSpace = false
+		}
+		normalized.WriteRune(r)
+	}
+
 	t := transform.Chain(norm.NFD, runes.Remove(runes.In(unicode.Mn)), norm.NFC)
-	result, _, _ := transform.String(t, s)
+	result, _, _ := transform.String(t, normalized.String())
 	return result
 }
 

@@ -146,6 +146,9 @@ func TestRemoveDiacritics(t *testing.T) {
 		{"Die heiße Zypernsonne quälte Max und Victoria ja böse auf dem Weg bis zur Küste.", "Die heiße Zypernsonne qualte Max und Victoria ja bose auf dem Weg bis zur Kuste."},
 		{"Pójdź, kińże tę chmurność w głąb flaszy!", "Pojdz, kinze te chmurnosc w głab flaszy!"},
 		{"He, Miĥĉj', ĵaŭdgrafbluzpec' vektŝanĝos!", "He, Mihcj', jaudgrafbluzpec' vektsangos!"},
+		{"z\u00A0Otce i\u00A0Syna ", "z Otce i Syna"},
+		{"a\u2009b\u2003c", "a b c"},
+		{"a\n\tb", "a b"},
 	}
 
 	for _, test := range tests {

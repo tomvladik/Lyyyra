@@ -14,7 +14,7 @@ import (
 )
 
 // Current database schema version
-const CurrentDBVersion = 3
+const CurrentDBVersion = 4
 
 // InitializeDatabase checks schema version and applies migrations.
 // This is called on every app startup to ensure the database schema is up-to-date.
@@ -104,6 +104,8 @@ func (a *App) applyMigration(db *sql.DB, version int) error {
 		return a.migrateToV2(db)
 	case 3:
 		return a.migrateToV3(db)
+	case 4:
+		return a.migrateToV4(db)
 	default:
 		return fmt.Errorf("unknown migration version: %d", version)
 	}
@@ -248,6 +250,29 @@ func (a *App) migrateToV3(db *sql.DB) error {
 	return err
 }
 
+func (a *App) migrateToV4(db *sql.DB) error {
+	slog.Info("Migrating to schema v4")
+
+	columns := []struct {
+		table      string
+		column     string
+		normalized string
+	}{
+		{table: "songs", column: "title", normalized: "title_d"},
+		{table: "authors", column: "author_value", normalized: "author_value_d"},
+		{table: "verses", column: "lines", normalized: "lines_d"},
+	}
+
+	for _, c := range columns {
+		if err := normalizeSearchColumn(db, c.table, c.column, c.normalized); err != nil {
+			return fmt.Errorf("error normalizing %s.%s: %w", c.table, c.column, err)
+		}
+	}
+
+	_, err := db.Exec(`INSERT INTO schema_version (version) VALUES (4)`)
+	return err
+}
+
 // ============ HELPER FUNCTIONS ============
 // columnExists checks if a column exists in a table
 func (a *App) columnExists(db *sql.DB, table, column string) (bool, error) {
@@ -276,6 +301,55 @@ func (a *App) addColumnIfNotExists(db *sql.DB, table, column, columnDef string) 
 	alter := fmt.Sprintf(`ALTER TABLE %s ADD COLUMN %s %s`, table, column, columnDef)
 	_, err = db.Exec(alter)
 	return err
+}
+
+func normalizeSearchColumn(db *sql.DB, table, column, normalizedColumn string) error {
+	rows, err := db.Query(fmt.Sprintf("SELECT id, %s FROM %s", column, table))
+	if err != nil {
+		return err
+	}
+
+	type normalizedRow struct {
+		id    int64
+		value string
+	}
+
+	var updates []normalizedRow
+	for rows.Next() {
+		var row normalizedRow
+		if err := rows.Scan(&row.id, &row.value); err != nil {
+			_ = rows.Close()
+			return err
+		}
+		updates = append(updates, row)
+	}
+	if err := rows.Err(); err != nil {
+		_ = rows.Close()
+		return err
+	}
+	if err := rows.Close(); err != nil {
+		return err
+	}
+
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	statement, err := tx.Prepare(fmt.Sprintf("UPDATE %s SET %s = ? WHERE id = ?", table, normalizedColumn))
+	if err != nil {
+		return err
+	}
+	defer func() { _ = statement.Close() }()
+
+	for _, row := range updates {
+		if _, err := statement.Exec(removeDiacritics(row.value), row.id); err != nil {
+			return err
+		}
+	}
+
+	return tx.Commit()
 }
 
 func (a *App) FillDatabase() {
