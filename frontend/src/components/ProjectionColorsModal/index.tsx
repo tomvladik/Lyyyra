@@ -14,11 +14,7 @@ const colorFields: Array<{ key: keyof ProjectionColors; label: string }> = [
     { key: 'BackgroundColor', label: 'backgroundColor' },
     { key: 'TextColor', label: 'textColor' },
     { key: 'TitleColor', label: 'titleColor' },
-    { key: 'MetaColor', label: 'metaColor' },
-    { key: 'VerseIndicatorColor', label: 'verseIndicatorColor' },
-    { key: 'VerseIndicatorTextColor', label: 'verseIndicatorTextColor' },
-    { key: 'VerseIndicatorActiveColor', label: 'verseIndicatorActiveColor' },
-    { key: 'VerseIndicatorActiveTextColor', label: 'verseIndicatorActiveTextColor' },
+    { key: 'ShortcutHintColor', label: 'shortcutHintColor' },
 ];
 
 const toColorInputValue = (value: string): string => {

@@ -36,7 +36,7 @@
 
         .title {
             font-size: 33px;
-            color: var(--projection-title, #eedc8dee);
+            color: var(--projection-title, #8a7500);
             position: fixed;
             top: 1em;
             text-align: center;
@@ -66,7 +66,7 @@
             left: 12px;
             right: 12px;
             top: 12px;
-            color: var(--projection-meta, rgba(255, 255, 255, 0.6));
+            color: var(--projection-shortcut-hint, #757575);
             font-size: 14px;
             display: flex;
             align-items: center;
@@ -84,14 +84,14 @@
             padding: 4px 8px;
             border-radius: 4px;
             font-size: 13px;
-            background: var(--projection-indicator, rgba(255, 255, 255, 0.1));
-            color: var(--projection-indicator-text, rgba(255, 255, 255, 0.6));
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--projection-text, #fff);
             transition: all 0.2s
         }
 
         .verse-indicator.active {
-            background: var(--projection-indicator-active, #eedc8d);
-            color: var(--projection-indicator-active-text, #000);
+            background: var(--projection-title, #8a7500);
+            color: var(--projection-background, #000);
             font-weight: bold
         }
 
@@ -130,12 +130,8 @@
                 const root = document.documentElement;
                 root.style.setProperty('--projection-background', colors.BackgroundColor || '#000');
                 root.style.setProperty('--projection-text', colors.TextColor || '#fff');
-                root.style.setProperty('--projection-title', colors.TitleColor || '#eedc8dee');
-                root.style.setProperty('--projection-meta', colors.MetaColor || 'rgba(255, 255, 255, 0.6)');
-                root.style.setProperty('--projection-indicator', colors.VerseIndicatorColor || 'rgba(255, 255, 255, 0.1)');
-                root.style.setProperty('--projection-indicator-text', colors.VerseIndicatorTextColor || 'rgba(255, 255, 255, 0.6)');
-                root.style.setProperty('--projection-indicator-active', colors.VerseIndicatorActiveColor || '#eedc8d');
-                root.style.setProperty('--projection-indicator-active-text', colors.VerseIndicatorActiveTextColor || '#000');
+                root.style.setProperty('--projection-title', colors.TitleColor || '#8a7500');
+                root.style.setProperty('--projection-shortcut-hint', colors.ShortcutHintColor || '#757575');
             }
             applyColors();
 

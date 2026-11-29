@@ -18,40 +18,28 @@ type AppStatus struct {
 }
 
 type ProjectionColors struct {
-	BackgroundColor              string
-	TextColor                    string
-	TitleColor                   string
-	MetaColor                    string
-	VerseIndicatorColor          string
-	VerseIndicatorTextColor      string
-	VerseIndicatorActiveColor    string
-	VerseIndicatorActiveTextColor string
+	BackgroundColor   string
+	TextColor         string
+	TitleColor        string
+	ShortcutHintColor string
 }
 
 func DefaultProjectionColors() ProjectionColors {
 	return ProjectionColors{
-		BackgroundColor:              "#000",
-		TextColor:                    "#fff",
-		TitleColor:                   "#eedc8dee",
-		MetaColor:                    "rgba(255, 255, 255, 0.6)",
-		VerseIndicatorColor:          "rgba(255, 255, 255, 0.1)",
-		VerseIndicatorTextColor:      "rgba(255, 255, 255, 0.6)",
-		VerseIndicatorActiveColor:    "#eedc8d",
-		VerseIndicatorActiveTextColor: "#000",
+		BackgroundColor:   "#000",
+		TextColor:         "#fff",
+		TitleColor:        "#8a7500",
+		ShortcutHintColor: "#757575",
 	}
 }
 
 func (c ProjectionColors) WithDefaults() ProjectionColors {
 	defaults := DefaultProjectionColors()
 	return ProjectionColors{
-		BackgroundColor:              defaultString(c.BackgroundColor, defaults.BackgroundColor),
-		TextColor:                    defaultString(c.TextColor, defaults.TextColor),
-		TitleColor:                   defaultString(c.TitleColor, defaults.TitleColor),
-		MetaColor:                    defaultString(c.MetaColor, defaults.MetaColor),
-		VerseIndicatorColor:          defaultString(c.VerseIndicatorColor, defaults.VerseIndicatorColor),
-		VerseIndicatorTextColor:      defaultString(c.VerseIndicatorTextColor, defaults.VerseIndicatorTextColor),
-		VerseIndicatorActiveColor:    defaultString(c.VerseIndicatorActiveColor, defaults.VerseIndicatorActiveColor),
-		VerseIndicatorActiveTextColor: defaultString(c.VerseIndicatorActiveTextColor, defaults.VerseIndicatorActiveTextColor),
+		BackgroundColor:   defaultString(c.BackgroundColor, defaults.BackgroundColor),
+		TextColor:         defaultString(c.TextColor, defaults.TextColor),
+		TitleColor:        defaultString(c.TitleColor, defaults.TitleColor),
+		ShortcutHintColor: defaultString(c.ShortcutHintColor, defaults.ShortcutHintColor),
 	}
 }
 

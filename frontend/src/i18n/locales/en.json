@@ -94,11 +94,7 @@
             "backgroundColor": "Background",
             "textColor": "Text",
             "titleColor": "Song title",
-            "metaColor": "Metadata",
-            "verseIndicatorColor": "Verse indicator",
-            "verseIndicatorTextColor": "Verse indicator text",
-            "verseIndicatorActiveColor": "Active verse indicator",
-            "verseIndicatorActiveTextColor": "Active verse indicator text"
+            "shortcutHintColor": "Keyboard shortcuts"
         }
     },
     "progress": {

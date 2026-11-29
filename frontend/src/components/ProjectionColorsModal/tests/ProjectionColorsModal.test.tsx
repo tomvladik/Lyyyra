@@ -13,6 +13,7 @@ const mockT = vi.fn((key: string) => {
         'projectionColors.reset': 'Reset to defaults',
         'projectionColors.fields.backgroundColor': 'Background',
         'projectionColors.fields.titleColor': 'Song title',
+        'projectionColors.fields.shortcutHintColor': 'Keyboard shortcuts',
     };
     return translations[key] || key;
 });
@@ -54,7 +55,9 @@ describe('<ProjectionColorsModal />', () => {
 
         expect(screen.getByRole('heading', { name: 'Projection colors' })).toBeInTheDocument();
         expect(screen.getByRole('textbox', { name: 'Background' })).toHaveValue('#010203');
-        expect(screen.getByRole('textbox', { name: 'Song title' })).toHaveValue('#eedc8dee');
+        expect(screen.getByRole('textbox', { name: 'Song title' })).toHaveValue('#8a7500');
+        expect(screen.getByRole('textbox', { name: 'Keyboard shortcuts' })).toHaveValue('#757575');
+        expect(screen.queryByRole('textbox', { name: /verse indicator/i })).not.toBeInTheDocument();
     });
 
     it('reports text color changes immediately', () => {

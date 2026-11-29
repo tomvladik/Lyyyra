@@ -94,11 +94,7 @@
             "backgroundColor": "Pozadí",
             "textColor": "Text",
             "titleColor": "Název písně",
-            "metaColor": "Metadata",
-            "verseIndicatorColor": "Indikátor sloky",
-            "verseIndicatorTextColor": "Text indikátoru sloky",
-            "verseIndicatorActiveColor": "Aktivní indikátor sloky",
-            "verseIndicatorActiveTextColor": "Text aktivního indikátoru"
+            "shortcutHintColor": "Klávesové zkratky"
         }
     },
     "progress": {

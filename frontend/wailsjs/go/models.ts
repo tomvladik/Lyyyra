@@ -4,11 +4,7 @@ export namespace app {
 	    BackgroundColor: string;
 	    TextColor: string;
 	    TitleColor: string;
-	    MetaColor: string;
-	    VerseIndicatorColor: string;
-	    VerseIndicatorTextColor: string;
-	    VerseIndicatorActiveColor: string;
-	    VerseIndicatorActiveTextColor: string;
+	    ShortcutHintColor: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new ProjectionColors(source);
@@ -19,11 +15,7 @@ export namespace app {
 	        this.BackgroundColor = source["BackgroundColor"];
 	        this.TextColor = source["TextColor"];
 	        this.TitleColor = source["TitleColor"];
-	        this.MetaColor = source["MetaColor"];
-	        this.VerseIndicatorColor = source["VerseIndicatorColor"];
-	        this.VerseIndicatorTextColor = source["VerseIndicatorTextColor"];
-	        this.VerseIndicatorActiveColor = source["VerseIndicatorActiveColor"];
-	        this.VerseIndicatorActiveTextColor = source["VerseIndicatorActiveTextColor"];
+	        this.ShortcutHintColor = source["ShortcutHintColor"];
 	    }
 	}
 	export class AppStatus {

@@ -17,9 +17,9 @@ func TestSerializeDeserializeYaml_RoundTrip(t *testing.T) {
 	app := &App{appDir: tmpDir}
 
 	original := AppStatus{
-		DatabaseReady: true,
-		SongsReady:    true,
-		Sorting:       Title,
+		DatabaseReady:    true,
+		SongsReady:       true,
+		Sorting:          Title,
 		SearchPattern:    "Alleluia",
 		BuildVersion:     "1.2.3",
 		ProjectionColors: DefaultProjectionColors(),
@@ -58,10 +58,7 @@ func TestProjectionColorsWithDefaults(t *testing.T) {
 	}
 	defaults := DefaultProjectionColors()
 	if got.TextColor != defaults.TextColor || got.TitleColor != defaults.TitleColor ||
-		got.MetaColor != defaults.MetaColor || got.VerseIndicatorColor != defaults.VerseIndicatorColor ||
-		got.VerseIndicatorTextColor != defaults.VerseIndicatorTextColor ||
-		got.VerseIndicatorActiveColor != defaults.VerseIndicatorActiveColor ||
-		got.VerseIndicatorActiveTextColor != defaults.VerseIndicatorActiveTextColor {
+		got.ShortcutHintColor != defaults.ShortcutHintColor {
 		t.Errorf("WithDefaults: got %+v, want defaults %+v", got, defaults)
 	}
 }
