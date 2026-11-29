@@ -3,12 +3,17 @@ import { useTranslation } from "react-i18next";
 import { GetCombinedPdfWithOptions, GetSongProjection, GetSongVerses } from "../../../wailsjs/go/app/App";
 import logoImage from "../../assets/images/logo-universal.png";
 import { useScreenDetection } from "../../hooks/useScreenDetection";
+import { DEFAULT_PROJECTION_COLORS, ProjectionColors } from "../../projectionColors";
 import { SelectionContext } from "../../selectionContext";
 import { PdfModal } from "../PdfModal";
 import styles from "./index.module.less";
 import projectionTemplate from "./projection-template.html?raw";
 
-export const SelectedSongsPanel = () => {
+interface Props {
+    colors?: ProjectionColors;
+}
+
+export const SelectedSongsPanel = ({ colors = DEFAULT_PROJECTION_COLORS }: Props) => {
     const { t } = useTranslation();
     const { selectedSongs, removeSongFromSelection, clearSelection } = useContext(SelectionContext);
     const panelRef = useRef<HTMLDivElement | null>(null);
@@ -72,6 +77,16 @@ export const SelectedSongsPanel = () => {
             projectionWindowRef.current.postMessage({ type: "projection-control", command }, window.location.origin);
         }
     };
+
+    const sendProjectionColors = (nextColors: ProjectionColors) => {
+        if (projectionWindowRef.current && !projectionWindowRef.current.closed) {
+            projectionWindowRef.current.postMessage({ type: "projection-colors", colors: nextColors }, window.location.origin);
+        }
+    };
+
+    useEffect(() => {
+        sendProjectionColors(colors);
+    }, [colors]);
 
     const jumpToVerse = (songIdx: number, verseIdx: number) => {
         if (projectionWindowRef.current && !projectionWindowRef.current.closed) {
@@ -212,8 +227,10 @@ export const SelectedSongsPanel = () => {
                 .replace(/<\/script>/g, "<\\/script>")
             );
 
+            const safeColorsJson = encodeURIComponent(JSON.stringify(colors));
             const html = projectionTemplate
                 .replace("{{SONGS_DATA}}", safeSongsJson)
+                .replace("{{COLORS_DATA}}", safeColorsJson)
                 .replace("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", logoImage);
             const blob = new Blob([html], { type: "text/html;charset=utf-8" });
             const url = URL.createObjectURL(blob);

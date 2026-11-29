@@ -12,6 +12,7 @@ interface Props {
   loadSongs: () => void
   isStatusPanelVisible: boolean
   onToggleStatusPanel: () => void
+  onToggleProjectionColors?: () => void
 }
 
 export function InfoBox(props: Props) {
@@ -79,16 +80,29 @@ export function InfoBox(props: Props) {
   return (
     <div className="InfoBox">
       <div className={styles.topBar}>
-        <button
-          type="button"
-          className={`${styles.settingsButton} ${props.isStatusPanelVisible ? styles.active : ''}`.trim()}
-          onClick={props.onToggleStatusPanel}
-          title={t('infoBox.toggleStatusPanel')}
-          aria-label={t('infoBox.toggleStatusPanel')}
-          aria-pressed={props.isStatusPanelVisible}
-        >
-          ⚙
-        </button>
+        <div className={styles.settingsGroup}>
+          <button
+            type="button"
+            className={`${styles.settingsButton} ${props.isStatusPanelVisible ? styles.active : ''}`.trim()}
+            onClick={props.onToggleStatusPanel}
+            title={t('infoBox.toggleStatusPanel')}
+            aria-label={t('infoBox.toggleStatusPanel')}
+            aria-pressed={props.isStatusPanelVisible}
+          >
+            ⚙
+          </button>
+          {props.onToggleProjectionColors && (
+            <button
+              type="button"
+              className={styles.settingsButton}
+              onClick={props.onToggleProjectionColors}
+              title={t('infoBox.toggleProjectionColors')}
+              aria-label={t('infoBox.toggleProjectionColors')}
+            >
+              ◐
+            </button>
+          )}
+        </div>
         <LanguageSwitcher />
       </div>
       {isButtonVisible && <div>

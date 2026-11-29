@@ -3,12 +3,14 @@ import * as go from '../wailsjs/go/app/App';
 import './App.less';
 import { AppStatus, isEqualAppStatus, SortingOption } from "./AppStatus";
 import { InfoBox } from './components/InfoBox';
+import { ProjectionColorsModal } from './components/ProjectionColorsModal';
 import { SelectedSongsPanel } from './components/SelectedSongsPanel';
 import StatusPanel from './components/StatusPanel';
 import { INITIAL_LOAD_DELAY, STATUS_POLL_INTERVAL } from './constants';
 import { DataContext } from './main';
 import { SelectedSong } from './models';
 import { SongList } from './pages/SongList';
+import { DEFAULT_PROJECTION_COLORS, ProjectionColors } from './projectionColors';
 import { SelectionContext } from './selectionContext';
 
 
@@ -29,6 +31,8 @@ function App() {
     const [status, setStatus] = useState<AppStatus>(() => createInitialStatus());
 
     const [isStatusPanelVisible, setIsStatusPanelVisible] = useState(false);
+    const [isProjectionColorsVisible, setIsProjectionColorsVisible] = useState(false);
+    const [projectionColors, setProjectionColors] = useState<ProjectionColors>(DEFAULT_PROJECTION_COLORS);
     const [selectedSongs, setSelectedSongs] = useState<SelectedSong[]>([]);
     const [sourceFilter, setSourceFilter] = useState<string>(
         () => window.localStorage.getItem('sourceFilter') ?? ''
@@ -140,6 +144,7 @@ function App() {
                             loadSongs={loadSongs}
                             isStatusPanelVisible={isStatusPanelVisible}
                             onToggleStatusPanel={() => setIsStatusPanelVisible(v => !v)}
+                            onToggleProjectionColors={() => setIsProjectionColorsVisible(true)}
                         />
                     </header>
                     <main className={selectedSongs.length ? "ContentShell ContentShell--withPanel" : "ContentShell"}>
@@ -147,7 +152,7 @@ function App() {
                             <SongList />
                         </div>
                         {selectedSongs.length > 0 && <div className="SongScrollArea">
-                            <SelectedSongsPanel />
+                            <SelectedSongsPanel colors={projectionColors} />
                         </div>
                         }
                     </main>
@@ -157,6 +162,12 @@ function App() {
                         </footer>
                     )}
                 </div>
+                <ProjectionColorsModal
+                    isOpen={isProjectionColorsVisible}
+                    colors={projectionColors}
+                    onChange={setProjectionColors}
+                    onClose={() => setIsProjectionColorsVisible(false)}
+                />
             </SelectionContext.Provider>
         </DataContext.Provider>
     )

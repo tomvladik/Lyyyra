@@ -66,6 +66,10 @@ export function ProcessKytaraPDF() {
   return window['go']['app']['App']['ProcessKytaraPDF']();
 }
 
+export function ProcessVarhanyPDFs() {
+  return window['go']['app']['App']['ProcessVarhanyPDFs']();
+}
+
 export function ProjectionNextSong() {
   return window['go']['app']['App']['ProjectionNextSong']();
 }

@@ -137,5 +137,24 @@ describe('<InfoBox />', () => {
     // Button should not be visible when both are ready
     expect(screen.queryByRole('button', { name: /Stáhnout/ })).not.toBeInTheDocument();
   });
+
+  it('opens projection color settings from the trigger button', () => {
+    const onToggleProjectionColors = vi.fn();
+    const status = createMockStatus({ DatabaseReady: true, SongsReady: true });
+    render(
+      <DataContext.Provider value={{ status, updateStatus: mockUpdateStatus, sourceFilter: '', setSourceFilter: mockSetSourceFilter }}>
+        <InfoBox
+          loadSongs={mockLoadSongs}
+          isStatusPanelVisible={false}
+          onToggleStatusPanel={vi.fn()}
+          onToggleProjectionColors={onToggleProjectionColors}
+        />
+      </DataContext.Provider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Nastavit barvy projekce' }));
+
+    expect(onToggleProjectionColors).toHaveBeenCalledTimes(1);
+  });
 });
 

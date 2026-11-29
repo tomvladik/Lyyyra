@@ -34,6 +34,8 @@ export function InitializeDatabase():Promise<void>;
 
 export function ProcessKytaraPDF():Promise<void>;
 
+export function ProcessVarhanyPDFs():Promise<void>;
+
 export function ProjectionNextSong():Promise<void>;
 
 export function ProjectionNextVerse():Promise<void>;

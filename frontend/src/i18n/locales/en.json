@@ -12,6 +12,7 @@
         "importData": "Import data",
         "preparingData": "Preparing data, please wait....",
         "toggleStatusPanel": "Show/hide status panel",
+        "toggleProjectionColors": "Configure projection colors",
         "copyrightNotice": "Please note that materials downloaded from <1>www.evangelickyzpevnik.cz</1> are for personal use only. A licensing agreement with the copyright holders is required for any other use.",
         "searchLabel": "Search in text",
         "searchPlaceholder": "Search text...",
@@ -83,6 +84,22 @@
     "pdfModal": {
         "close": "Close (Esc)",
         "loadingPdf": "Loading PDF..."
+    },
+    "projectionColors": {
+        "title": "Projection colors",
+        "done": "Done",
+        "swap": "Swap background and text",
+        "reset": "Reset to defaults",
+        "fields": {
+            "backgroundColor": "Background",
+            "textColor": "Text",
+            "titleColor": "Song title",
+            "metaColor": "Metadata",
+            "verseIndicatorColor": "Verse indicator",
+            "verseIndicatorTextColor": "Verse indicator text",
+            "verseIndicatorActiveColor": "Active verse indicator",
+            "verseIndicatorActiveTextColor": "Active verse indicator text"
+        }
     },
     "progress": {
         "startingPreparation": "Starting data preparation...",

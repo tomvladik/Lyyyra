@@ -12,8 +12,8 @@
         body {
             height: 100%;
             margin: 0;
-            background: #000;
-            color: #fff;
+            background: var(--projection-background, #000);
+            color: var(--projection-text, #fff);
             font-family: Arial, Helvetica, sans-serif
         }
 
@@ -22,19 +22,6 @@
             flex-direction: column;
             align-items: stretch;
             height: 100%
-        }
-
-        .controls {
-            display: none
-        }
-
-        .btn {
-            background: rgba(255, 255, 255, 0.06);
-            color: #fff;
-            padding: 8px 12px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 6px;
-            cursor: pointer
         }
 
         .stage {
@@ -49,7 +36,7 @@
 
         .title {
             font-size: 33px;
-            color: #eedc8dee;
+            color: var(--projection-title, #eedc8dee);
             position: fixed;
             top: 1em;
             text-align: center;
@@ -60,25 +47,9 @@
             font-size: 40px;
             line-height: 1.4;
             margin: 6px 0;
-            color: #fff;
+            color: var(--projection-text, #fff);
             text-align: center;
             max-width: 1600px
-        }
-
-        .verse .yellow {
-            color: #f5e60c
-        }
-
-        .verse .red {
-            color: #ff6b6b
-        }
-
-        .verse .blue {
-            color: #4dabf7
-        }
-
-        .verse .green {
-            color: #51cf66
         }
 
         #verseContainer {
@@ -95,7 +66,7 @@
             left: 12px;
             right: 12px;
             top: 12px;
-            color: rgba(255, 255, 255, 0.6);
+            color: var(--projection-meta, rgba(255, 255, 255, 0.6));
             font-size: 14px;
             display: flex;
             align-items: center;
@@ -113,14 +84,14 @@
             padding: 4px 8px;
             border-radius: 4px;
             font-size: 13px;
-            background: rgba(255, 255, 255, 0.1);
-            color: rgba(255, 255, 255, 0.6);
+            background: var(--projection-indicator, rgba(255, 255, 255, 0.1));
+            color: var(--projection-indicator-text, rgba(255, 255, 255, 0.6));
             transition: all 0.2s
         }
 
         .verse-indicator.active {
-            background: #eedc8d;
-            color: #000;
+            background: var(--projection-indicator-active, #eedc8d);
+            color: var(--projection-indicator-active-text, #000);
             font-weight: bold
         }
 
@@ -142,13 +113,6 @@
             <span>Klávesové zkratky ←/→ sloky • ↑/↓ písně • F fullscreen</span>
             <div class="verse-indicators" id="verseIndicators"></div>
         </div>
-        <div class="controls">
-            <button class="btn" id="prevSong">◀︎ Píseň</button>
-            <button class="btn" id="prevVerse">◀︎ Sloka</button>
-            <button class="btn" id="nextVerse">Sloka ▶︎</button>
-            <button class="btn" id="nextSong">Píseň ▶︎</button>
-            <button class="btn" id="fullscreen">Fullscreen</button>
-        </div>
         <div class="stage">
             <h1 class="title" id="title"></h1>
             <div id="verseContainer"></div>
@@ -159,7 +123,21 @@
 
         try {
             const songs = JSON.parse(decodeURIComponent('{{SONGS_DATA}}'));
+            const colors = JSON.parse(decodeURIComponent('{{COLORS_DATA}}'));
             console.log('[Projection Window] Loaded', songs.length, 'songs');
+
+            function applyColors() {
+                const root = document.documentElement;
+                root.style.setProperty('--projection-background', colors.BackgroundColor || '#000');
+                root.style.setProperty('--projection-text', colors.TextColor || '#fff');
+                root.style.setProperty('--projection-title', colors.TitleColor || '#eedc8dee');
+                root.style.setProperty('--projection-meta', colors.MetaColor || 'rgba(255, 255, 255, 0.6)');
+                root.style.setProperty('--projection-indicator', colors.VerseIndicatorColor || 'rgba(255, 255, 255, 0.1)');
+                root.style.setProperty('--projection-indicator-text', colors.VerseIndicatorTextColor || 'rgba(255, 255, 255, 0.6)');
+                root.style.setProperty('--projection-indicator-active', colors.VerseIndicatorActiveColor || '#eedc8d');
+                root.style.setProperty('--projection-indicator-active-text', colors.VerseIndicatorActiveTextColor || '#000');
+            }
+            applyColors();
 
             let songIdx = 0;
             let verseIdx = 0;
@@ -167,14 +145,6 @@
             function parseOrder(orderStr, verses) {
                 if (!orderStr || !orderStr.trim()) return verses.map(v => v.name);
                 return orderStr.split(/\s+/).filter(Boolean);
-            }
-
-            function parseColorMarkup(text) {
-                return text
-                    .replace(/\{y\}(.*?)\{\/y\}/g, '<span class="yellow">$1</span>')
-                    .replace(/\{r\}(.*?)\{\/r\}/g, '<span class="red">$1</span>')
-                    .replace(/\{b\}(.*?)\{\/b\}/g, '<span class="blue">$1</span>')
-                    .replace(/\{g\}(.*?)\{\/g\}/g, '<span class="green">$1</span>');
             }
 
             function currentSequence() {
@@ -190,8 +160,7 @@
                 const verseObj = s.verses.find(v => v.name === name) || s.verses[verseIdx] || { lines: '' };
                 const linesHtml = (verseObj.lines || '').split('\n').map(function (l) {
                     const escaped = l.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                    const colored = parseColorMarkup(escaped);
-                    return '<div class="verse">' + colored + '</div>';
+                    return '<div class="verse">' + escaped + '</div>';
                 }).join('');
 
                 const titleEl = document.getElementById('title');
@@ -232,7 +201,13 @@
 
             // Listen for control commands from the main window
             window.addEventListener('message', (event) => {
-                if (event.data && event.data.type === 'projection-control') {
+                if (event.data && event.data.type === 'projection-colors') {
+                    console.log('[Projection Window] Received colors');
+                    if (event.data.colors) {
+                        Object.assign(colors, event.data.colors);
+                        applyColors();
+                    }
+                } else if (event.data && event.data.type === 'projection-control') {
                     console.log('[Projection Window] Received command:', event.data.command);
                     switch (event.data.command) {
                         case 'nextVerse': nextVerse(); break;

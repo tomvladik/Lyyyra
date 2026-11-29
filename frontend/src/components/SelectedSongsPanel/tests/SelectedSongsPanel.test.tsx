@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as AppModule from '../../../../wailsjs/go/app/App';
 import { SelectedSong } from '../../../models';
+import { DEFAULT_PROJECTION_COLORS } from '../../../projectionColors';
 import { SelectionContext, SelectionContextValue } from '../../../selectionContext';
 import { SelectedSongsPanel } from '../index';
 
@@ -16,6 +17,8 @@ vi.mock('../../PdfModal', () => ({
 }));
 
 describe('<SelectedSongsPanel />', () => {
+  let projectionWindow: Window;
+
   const defaultSelectionValue = (overrides: Partial<SelectionContextValue> = {}): SelectionContextValue => ({
     selectedSongs: [],
     addSongToSelection: vi.fn(),
@@ -51,7 +54,7 @@ describe('<SelectedSongsPanel />', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Mock window.open to return a mock window object
-    vi.spyOn(window, 'open').mockReturnValue({
+    projectionWindow = {
       location: { href: '' },
       document: {
         open: vi.fn(),
@@ -59,8 +62,10 @@ describe('<SelectedSongsPanel />', () => {
         close: vi.fn(),
       },
       addEventListener: vi.fn(),
+      postMessage: vi.fn(),
       closed: false,
-    } as unknown as Window);
+    } as unknown as Window;
+    vi.spyOn(window, 'open').mockReturnValue(projectionWindow);
 
     // Mock URL.createObjectURL and revokeObjectURL
     global.URL.createObjectURL = vi.fn(() => 'blob:mock-url');
@@ -222,6 +227,41 @@ describe('<SelectedSongsPanel />', () => {
 
       // GetSongProjection should still only be called once (not twice)
       expect(AppModule.GetSongProjection).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends color changes to the open projection window immediately', async () => {
+      const mockProjectionData = JSON.stringify({
+        verse_order: 'v1',
+        verses: [{ name: 'v1', lines: 'Test verse' }],
+      });
+
+      vi.mocked(AppModule.GetSongProjection).mockResolvedValue(mockProjectionData);
+
+      const value = defaultSelectionValue({ selectedSongs: [sampleSong] });
+      const renderPanel = (colors = DEFAULT_PROJECTION_COLORS) => (
+        <SelectionContext.Provider value={value}>
+          <SelectedSongsPanel colors={colors} />
+        </SelectionContext.Provider>
+      );
+
+      const { rerender } = render(renderPanel());
+
+      const projectButton = screen.getByRole('button', { name: /Promítat texty/ });
+      await act(async () => {
+        fireEvent.click(projectButton);
+      });
+
+      await waitFor(() => {
+        expect(AppModule.GetSongProjection).toHaveBeenCalledWith(sampleSong.id);
+      });
+
+      const changedColors = { ...DEFAULT_PROJECTION_COLORS, BackgroundColor: '#123456' };
+      rerender(renderPanel(changedColors));
+
+      expect(projectionWindow.postMessage).toHaveBeenCalledWith(
+        { type: 'projection-colors', colors: changedColors },
+        window.location.origin
+      );
     });
   });
 });
