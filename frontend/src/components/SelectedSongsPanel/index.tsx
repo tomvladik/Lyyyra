@@ -271,7 +271,15 @@ export const SelectedSongsPanel = ({ colors = DEFAULT_PROJECTION_COLORS }: Props
     };
 
     useEffect(() => {
+        const closeProjectionOnUnload = () => {
+            if (projectionWindowRef.current && !projectionWindowRef.current.closed) {
+                projectionWindowRef.current.close();
+            }
+        };
+        window.addEventListener("beforeunload", closeProjectionOnUnload);
+
         return () => {
+            window.removeEventListener("beforeunload", closeProjectionOnUnload);
             if (projectionMessageHandlerRef.current) {
                 window.removeEventListener("message", projectionMessageHandlerRef.current);
                 projectionMessageHandlerRef.current = null;

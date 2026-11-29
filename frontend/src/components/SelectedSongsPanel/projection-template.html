@@ -235,6 +235,12 @@
                 if (e.key === 'f' || e.key === 'F') document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
             });
 
+            setInterval(function () {
+                if (window.opener && window.opener.closed) {
+                    window.close();
+                }
+            }, 500);
+
             // Wait for DOM to be ready before initial show()
             console.log('[Projection Window] Checking DOM ready state:', document.readyState);
             if (document.readyState === 'loading') {

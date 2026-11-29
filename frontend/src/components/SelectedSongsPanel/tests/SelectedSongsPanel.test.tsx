@@ -63,6 +63,7 @@ describe('<SelectedSongsPanel />', () => {
       },
       addEventListener: vi.fn(),
       postMessage: vi.fn(),
+      close: vi.fn(),
       closed: false,
     } as unknown as Window;
     vi.spyOn(window, 'open').mockReturnValue(projectionWindow);
@@ -262,6 +263,33 @@ describe('<SelectedSongsPanel />', () => {
         { type: 'projection-colors', colors: changedColors },
         window.location.origin
       );
+    });
+
+    it('closes the projection window when the main window unloads', async () => {
+      const mockProjectionData = JSON.stringify({
+        verse_order: 'v1',
+        verses: [{ name: 'v1', lines: 'Test verse' }],
+      });
+
+      vi.mocked(AppModule.GetSongProjection).mockResolvedValue(mockProjectionData);
+
+      const value = defaultSelectionValue({ selectedSongs: [sampleSong] });
+      await act(async () => {
+        renderWithSelection(value);
+      });
+
+      const projectButton = screen.getByRole('button', { name: /Promítat texty/ });
+      await act(async () => {
+        fireEvent.click(projectButton);
+      });
+
+      await waitFor(() => {
+        expect(AppModule.GetSongProjection).toHaveBeenCalledWith(sampleSong.id);
+      });
+
+      window.dispatchEvent(new window.Event('beforeunload'));
+
+      expect(projectionWindow.close).toHaveBeenCalledTimes(1);
     });
   });
 });
