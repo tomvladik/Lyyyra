@@ -107,6 +107,7 @@ func NewApp() *App {
 	if err != nil {
 		app.status = AppStatus{Sorting: Title}
 	}
+	app.status.ProjectionColors = app.status.ProjectionColors.WithDefaults()
 	app.status.BuildVersion = buildVersion
 	app.reconcileStoredStatus()
 	slog.Info(fmt.Sprintf("Status DatabaseReady: %+v", app.status))
@@ -204,6 +205,7 @@ func (a *App) ResetData() error {
 	}
 
 	// Reset status to force re-download
+	previousColors := a.readStatus().ProjectionColors
 	a.withStatus(func(s *AppStatus) {
 		*s = AppStatus{
 			Sorting:           Title,
@@ -211,6 +213,7 @@ func (a *App) ResetData() error {
 			WebResourcesReady: false,
 			SongsReady:        false,
 			DatabaseReady:     false,
+			ProjectionColors:  previousColors,
 		}
 	})
 	a.saveStatus()
@@ -251,6 +254,23 @@ func (a *App) SaveSorting(sorting SortingOption) {
 	})
 	if changed {
 		slog.Info(fmt.Sprintf("Sorting changed from %s to %s", previous, normalized))
+		a.saveStatus()
+	}
+}
+
+func (a *App) SaveProjectionColors(colors ProjectionColors) {
+	normalized := colors.WithDefaults()
+	var previous ProjectionColors
+	changed := false
+	a.withStatus(func(s *AppStatus) {
+		previous = s.ProjectionColors
+		changed = normalized != previous
+		if changed {
+			s.ProjectionColors = normalized
+		}
+	})
+	if changed {
+		slog.Info("Projection colors changed")
 		a.saveStatus()
 	}
 }

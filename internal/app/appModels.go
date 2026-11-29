@@ -14,6 +14,52 @@ type AppStatus struct {
 	Sorting           SortingOption
 	SearchPattern     string
 	BuildVersion      string
+	ProjectionColors  ProjectionColors
+}
+
+type ProjectionColors struct {
+	BackgroundColor              string
+	TextColor                    string
+	TitleColor                   string
+	MetaColor                    string
+	VerseIndicatorColor          string
+	VerseIndicatorTextColor      string
+	VerseIndicatorActiveColor    string
+	VerseIndicatorActiveTextColor string
+}
+
+func DefaultProjectionColors() ProjectionColors {
+	return ProjectionColors{
+		BackgroundColor:              "#000",
+		TextColor:                    "#fff",
+		TitleColor:                   "#eedc8dee",
+		MetaColor:                    "rgba(255, 255, 255, 0.6)",
+		VerseIndicatorColor:          "rgba(255, 255, 255, 0.1)",
+		VerseIndicatorTextColor:      "rgba(255, 255, 255, 0.6)",
+		VerseIndicatorActiveColor:    "#eedc8d",
+		VerseIndicatorActiveTextColor: "#000",
+	}
+}
+
+func (c ProjectionColors) WithDefaults() ProjectionColors {
+	defaults := DefaultProjectionColors()
+	return ProjectionColors{
+		BackgroundColor:              defaultString(c.BackgroundColor, defaults.BackgroundColor),
+		TextColor:                    defaultString(c.TextColor, defaults.TextColor),
+		TitleColor:                   defaultString(c.TitleColor, defaults.TitleColor),
+		MetaColor:                    defaultString(c.MetaColor, defaults.MetaColor),
+		VerseIndicatorColor:          defaultString(c.VerseIndicatorColor, defaults.VerseIndicatorColor),
+		VerseIndicatorTextColor:      defaultString(c.VerseIndicatorTextColor, defaults.VerseIndicatorTextColor),
+		VerseIndicatorActiveColor:    defaultString(c.VerseIndicatorActiveColor, defaults.VerseIndicatorActiveColor),
+		VerseIndicatorActiveTextColor: defaultString(c.VerseIndicatorActiveTextColor, defaults.VerseIndicatorActiveTextColor),
+	}
+}
+
+func defaultString(value, fallback string) string {
+	if value == "" {
+		return fallback
+	}
+	return value
 }
 
 type SongFilesSources struct {

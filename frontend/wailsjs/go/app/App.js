@@ -90,6 +90,10 @@ export function ResetData() {
   return window['go']['app']['App']['ResetData']();
 }
 
+export function SaveProjectionColors(arg1) {
+  return window['go']['app']['App']['SaveProjectionColors'](arg1);
+}
+
 export function SaveSorting(arg1) {
   return window['go']['app']['App']['SaveSorting'](arg1);
 }

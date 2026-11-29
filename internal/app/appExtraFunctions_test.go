@@ -20,8 +20,9 @@ func TestSerializeDeserializeYaml_RoundTrip(t *testing.T) {
 		DatabaseReady: true,
 		SongsReady:    true,
 		Sorting:       Title,
-		SearchPattern: "Alleluia",
-		BuildVersion:  "1.2.3",
+		SearchPattern:    "Alleluia",
+		BuildVersion:     "1.2.3",
+		ProjectionColors: DefaultProjectionColors(),
 	}
 
 	app.serializeToYaml("status.yaml", &original)
@@ -42,6 +43,47 @@ func TestSerializeDeserializeYaml_RoundTrip(t *testing.T) {
 	}
 	if loaded.SearchPattern != original.SearchPattern {
 		t.Errorf("SearchPattern: got %q, want %q", loaded.SearchPattern, original.SearchPattern)
+	}
+	if loaded.ProjectionColors != original.ProjectionColors {
+		t.Errorf("ProjectionColors: got %+v, want %+v", loaded.ProjectionColors, original.ProjectionColors)
+	}
+}
+
+func TestProjectionColorsWithDefaults(t *testing.T) {
+	partial := ProjectionColors{BackgroundColor: "#123456"}
+	got := partial.WithDefaults()
+
+	if got.BackgroundColor != "#123456" {
+		t.Errorf("BackgroundColor: got %q, want %q", got.BackgroundColor, "#123456")
+	}
+	defaults := DefaultProjectionColors()
+	if got.TextColor != defaults.TextColor || got.TitleColor != defaults.TitleColor ||
+		got.MetaColor != defaults.MetaColor || got.VerseIndicatorColor != defaults.VerseIndicatorColor ||
+		got.VerseIndicatorTextColor != defaults.VerseIndicatorTextColor ||
+		got.VerseIndicatorActiveColor != defaults.VerseIndicatorActiveColor ||
+		got.VerseIndicatorActiveTextColor != defaults.VerseIndicatorActiveTextColor {
+		t.Errorf("WithDefaults: got %+v, want defaults %+v", got, defaults)
+	}
+}
+
+func TestSaveProjectionColors(t *testing.T) {
+	app := &App{appDir: t.TempDir()}
+	app.status.ProjectionColors = DefaultProjectionColors()
+
+	colors := DefaultProjectionColors()
+	colors.BackgroundColor = "#abcdef"
+	app.SaveProjectionColors(colors)
+
+	if got := app.GetStatus().ProjectionColors; got != colors {
+		t.Errorf("in-memory colors: got %+v, want %+v", got, colors)
+	}
+
+	var loaded AppStatus
+	if err := app.deserializeFromYaml(&loaded, "status.yaml"); err != nil {
+		t.Fatalf("deserializeFromYaml: %v", err)
+	}
+	if loaded.ProjectionColors != colors {
+		t.Errorf("persisted colors: got %+v, want %+v", loaded.ProjectionColors, colors)
 	}
 }
 

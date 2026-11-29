@@ -46,6 +46,8 @@ export function ProjectionPrevVerse():Promise<void>;
 
 export function ResetData():Promise<void>;
 
+export function SaveProjectionColors(arg1:app.ProjectionColors):Promise<void>;
+
 export function SaveSorting(arg1:app.SortingOption):Promise<void>;
 
 export function Shutdown():Promise<void>;

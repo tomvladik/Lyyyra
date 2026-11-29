@@ -1,3 +1,5 @@
+import { ProjectionColors } from './projectionColors';
+
 export interface AppStatus {
     SearchPattern: string;
     WebResourcesReady: boolean;
@@ -12,6 +14,7 @@ export interface AppStatus {
     LastSave: string;
     Sorting: SortingOption;
     BuildVersion?: string;
+    ProjectionColors?: ProjectionColors;
 }
 
 export type SortingOption = 'entry' | 'title' | 'authorMusic' | 'authorLyric';

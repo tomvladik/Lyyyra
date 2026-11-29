@@ -1,4 +1,4 @@
-import { MouseEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as go from '../wailsjs/go/app/App';
 import './App.less';
 import { AppStatus, isEqualAppStatus, SortingOption } from "./AppStatus";
@@ -33,6 +33,7 @@ function App() {
     const [isStatusPanelVisible, setIsStatusPanelVisible] = useState(false);
     const [isProjectionColorsVisible, setIsProjectionColorsVisible] = useState(false);
     const [projectionColors, setProjectionColors] = useState<ProjectionColors>(DEFAULT_PROJECTION_COLORS);
+    const projectionColorsLoadedRef = useRef(false);
     const [selectedSongs, setSelectedSongs] = useState<SelectedSong[]>([]);
     const [sourceFilter, setSourceFilter] = useState<string>(
         () => window.localStorage.getItem('sourceFilter') ?? ''
@@ -60,6 +61,10 @@ function App() {
         try {
             // Assume fetchData returns a Promise
             const goStatus = await go.GetStatus();
+            if (!projectionColorsLoadedRef.current && goStatus.ProjectionColors) {
+                setProjectionColors({ ...DEFAULT_PROJECTION_COLORS, ...goStatus.ProjectionColors });
+                projectionColorsLoadedRef.current = true;
+            }
             const newStatus: AppStatus = {
                 ...goStatus,
                 Sorting: goStatus.Sorting as SortingOption,
@@ -100,6 +105,11 @@ function App() {
             }
             return merged;
         });
+    };
+
+    const updateProjectionColors = (colors: ProjectionColors) => {
+        setProjectionColors(colors);
+        go.SaveProjectionColors(colors).catch(error => console.error("Error saving projection colors:", error));
     };
 
     const handleBackgroundDoubleClick = (_event: MouseEvent<HTMLDivElement>) => {
@@ -165,7 +175,7 @@ function App() {
                 <ProjectionColorsModal
                     isOpen={isProjectionColorsVisible}
                     colors={projectionColors}
-                    onChange={setProjectionColors}
+                    onChange={updateProjectionColors}
                     onClose={() => setIsProjectionColorsVisible(false)}
                 />
             </SelectionContext.Provider>
