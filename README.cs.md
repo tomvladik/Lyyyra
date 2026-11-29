@@ -2,14 +2,14 @@
 
 > <img src="https://flagcdn.com/gb.svg" width="20" alt="United Kingdom"> [English](README.md) · <img src="https://flagcdn.com/cz.svg" width="20" alt="Czechia"> **Čeština**
 
-Lyyyra je desktopová aplikace pro zpěvníky. Stahuje podklady z [evangelickyzpevnik.cz](https://www.evangelickyzpevnik.cz) a nabízí pohodlné vyhledávání, třídění i práci s notovými podklady.
+Lyyyra je desktopová aplikace pro zpěvníky. Stahuje písně a noty z Evangelického zpěvníku a Katolického kancionálu a nabízí pohodlné vyhledávání, třídění i práci s PDF.
 
 ## Hlavní funkce
 
 - **Aktuální databáze písní** – aplikace automaticky stáhne texty, metadata i PDF s notami.
 - **Vyhledávání a filtrování** – pište libovolný výraz (název, autor, text) a Lyyyra průběžně zužuje výběr.
 - **Řazení** – přepínejte mezi číselným pořadím, názvy a autory hudby či textu.
-- **Výběr písní** – u každé skladby přidejte noty do „Připravených not" a stáhněte je jako jedno PDF.
+- **Výběr písní** – u každé skladby přidejte kytarové a/nebo varhanní noty do „Připravených písní" a stáhněte je jako jedno PDF.
 - **Offline režim** – po stažení zůstane databáze uložená lokálně.
 
 ## Jak začít
@@ -17,12 +17,12 @@ Lyyyra je desktopová aplikace pro zpěvníky. Stahuje podklady z [evangelickyzp
 1. Stáhněte (nebo zkompilujte) aplikaci dle návodu níže.
 2. Spusťte aplikaci a v horní části klikněte na tlačítko **„Stáhnout data z internetu"**.
 3. Po dokončení importu můžete okamžitě vyhledávat, filtrovat a tisknout.
-4. Ikona 📋 přidá píseň do pravého panelu „Připravené noty", kde lze stáhnout společné PDF.
+4. Ikony 🎸 a/nebo 🎹 otevřou kytarové, respektive varhanní noty písně. Ikona 📋 přidá píseň do pravého panelu „Připravené písně", kde lze stáhnout společné PDF.
 
 > [!WARNING]
 > **Licenční upozornění:**
 >
-> Materiály stažené z evangelickyzpevnik.cz slouží pouze pro osobní potřebu. Pro veřejné použití je nutné zajistit licenci u držitelů práv.
+> Materiály stažené z podporovaných zpěvníků slouží pouze pro osobní potřebu. Pro veřejné použití je nutné zajistit licenci u držitelů práv.
 
 ## Ukázka aplikace
 
@@ -47,12 +47,12 @@ Hotové binárky pro Windows a Linux najdete v [sekci Releases](https://github.c
 - Poté vyberte **„Přesto spustit"** (Run anyway).
 - Alternativně: klikněte pravým tlačítkem na `Lyyyra.exe` → Vlastnosti → zaškrtněte „Odblokovat" (Unblock) → OK.
 
-### Z GitHub Actions (nejnovější buildy)
+### Z GitHub Actions (vývojové buildy)
 
-Pro nejnovější neveřejné buildy z větve `main`:
+Vývojové buildy z větve `main` jsou dostupné jako artefakty workflow. Nejde o oficiální vydání; pro běžné použití použijte sekci Releases výše.
 
-1. Přejděte na [GitHub Actions](https://github.com/tomvladik/Lyyyra/actions).
-2. Otevřete poslední úspěšný běh workflow **Build and Package**.
+1. Přejděte na workflow [Build and Package](https://github.com/tomvladik/Lyyyra/actions/workflows/build-release.yml).
+2. Otevřete poslední úspěšný běh workflow.
 3. V sekci **Artifacts** stáhněte binárku pro svůj systém.
 
 ### Ruční build
@@ -65,7 +65,7 @@ Manuální build je stále možný z příkazové řádky podle instrukcí v č�
 Ano při prvním stažení dat. Poté může aplikace fungovat offline.
 
 **Kde najdu hotové PDF?**
-Každý song otevřete ikonou 🎵. Více písní lze seřadit do „Připravených not" a získat jedno PDF klikem na „Zobrazit připravené noty".
+Kytarové noty písně otevřete ikonou 🎸, varhanní ikonou 🎹. Písně z Evangelického zpěvníku i Katolického kancionálu lze ikonou 📋 přidat do „Připravených písní" a exportovat jako jedno PDF pomocí „Zobrazit připravené kytarové noty" nebo „Zobrazit připravené varhanní noty".
 
 **Co dělat, když se stahování zasekne?**
 Zkontrolujte připojení k internetu a klikněte znovu na „Stáhnout data z internetu".
@@ -95,7 +95,7 @@ make test-all
 - Automatická sestavení běží v [.github/workflows/build-release.yml](.github/workflows/build-release.yml).
 - Workflow spouští testy Go/Vitest, provádí sestavení pro více platforem (Windows přes mingw-w64, Linux nativně) a nahrává komprimované artefakty.
 - **Vydání:** Push tagu (`v*`) automaticky spustí workflow; binárky se objeví v [Releases](https://github.com/tomvladik/Lyyyra/releases).
-- **Nejnovější buildy:** Ruční spuštění nebo push do větve `main` nahrává artefakty do [Actions](https://github.com/tomvladik/Lyyyra/actions).
+- **Nejnovější buildy:** Ruční spuštění nebo push do větve `main` nahrává artefakty do workflow [Build and Package](https://github.com/tomvladik/Lyyyra/actions/workflows/build-release.yml).
 
 ## Vývoj
 

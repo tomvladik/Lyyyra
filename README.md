@@ -2,14 +2,14 @@
 
 > <img src="https://flagcdn.com/gb.svg" width="20" alt="United Kingdom"> **English** · <img src="https://flagcdn.com/cz.svg" width="20" alt="Czechia"> [Čeština](README.cs.md)
 
-Lyyyra is a desktop application for songbooks. It downloads sheet music from [evangelickyzpevnik.cz](https://www.evangelickyzpevnik.cz) and offers convenient searching, sorting, and working with sheet music PDFs.
+Lyyyra is a desktop application for songbooks. It downloads songs and sheet music from Evangelický zpěvník and Katolický kancionál and offers convenient searching, sorting, and working with PDFs.
 
 ## Features
 
 - **Up-to-date song database** – lyrics, metadata, and sheet music PDFs are downloaded automatically.
 - **Search and filtering** – type any term (title, author, lyrics) and Lyyyra narrows the results as you type.
 - **Sorting** – switch between song number, title, music author, and lyric author.
-- **Song selection** – add sheet music to "Prepared sheets" for any song and download them as a single PDF.
+- **Song selection** – add guitar and/or organ sheets for any song to "Prepared Songs" and download them as a single PDF.
 - **Offline mode** – after the initial download the database is stored locally.
 
 ## Getting Started
@@ -17,12 +17,12 @@ Lyyyra is a desktop application for songbooks. It downloads sheet music from [ev
 1. Download (or compile) the application using the instructions below.
 2. Launch Lyyyra and click **"Stáhnout data z internetu"** (Download data from the internet) at the top.
 3. Once the import finishes, you can immediately search, filter, and print.
-4. The 📋 icon adds a song to the **"Připravené noty"** (Prepared sheets) panel on the right, where you can download a combined PDF.
+4. The 🎸 and/or 🎹 icons open a song's guitar or organ sheet. The 📋 icon adds the song to the **Prepared Songs** panel on the right, where you can download a combined PDF.
 
 > [!WARNING]
 > **License notice:**
 >
-> Materials downloaded from evangelickyzpevnik.cz are for personal use only. Public use requires a license from the rights holders.
+> Materials downloaded from the supported songbooks are for personal use only. Public use requires a license from the rights holders.
 
 ## App Preview
 
@@ -47,12 +47,12 @@ Prebuilt binaries for Windows and Linux are available in the [Releases section](
 - Then choose **"Run anyway"**.
 - Alternatively: right-click `Lyyyra.exe` → Properties → check "Unblock" → OK.
 
-### From GitHub Actions (latest builds)
+### From GitHub Actions (development builds)
 
-For the newest unpublished builds from the `main` branch:
+Development builds from the `main` branch are available as workflow artifacts. They are not official releases; use the Releases section above unless you specifically need the newest build.
 
-1. Go to [GitHub Actions](https://github.com/tomvladik/Lyyyra/actions).
-2. Open the latest successful **Build and Package** workflow run.
+1. Go to the [Build and Package workflow](https://github.com/tomvladik/Lyyyra/actions/workflows/build-release.yml).
+2. Open the latest successful workflow run.
 3. In the **Artifacts** section, download the binary for your OS.
 
 ### Manual build
@@ -65,7 +65,7 @@ You can still build manually from the command line — see the Developer Notes b
 Yes, for the initial data download. After that the app works offline.
 
 **Where do I find the finished PDFs?**
-Open a song with the 🎵 icon. Multiple songs can be added to "Prepared sheets" and exported as one PDF by clicking "Zobrazit připravené noty" (Show prepared sheets).
+Open a song's guitar sheet with 🎸 or its organ sheet with 🎹. Songs from both Evangelický zpěvník and Katolický kancionál can be added to **Prepared Songs** with 📋, then exported as one PDF using **Show prepared guitar sheets** or **Show prepared organ sheets**.
 
 **What if the download gets stuck?**
 Check your internet connection and click "Stáhnout data z internetu" again.
@@ -95,7 +95,7 @@ make test-all
 - Automated builds live in [.github/workflows/build-release.yml](.github/workflows/build-release.yml).
 - The workflow runs Go/Vitest tests, performs cross-platform builds (Windows via mingw-w64, Linux native), and uploads compressed artifacts.
 - **Releases**: Tag pushes (`v*`) automatically trigger the workflow; binaries appear in [Releases](https://github.com/tomvladik/Lyyyra/releases).
-- **Latest builds**: Manual dispatches or `main` branch pushes upload artifacts to [Actions](https://github.com/tomvladik/Lyyyra/actions).
+- **Latest builds**: Manual dispatches or `main` branch pushes upload artifacts to the [Build and Package workflow](https://github.com/tomvladik/Lyyyra/actions/workflows/build-release.yml).
 
 ## Development
 
