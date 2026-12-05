@@ -5,15 +5,16 @@ go 1.26.0
 toolchain go1.26.10
 
 require (
-	github.com/antchfx/htmlquery v1.3.4
-	github.com/mattn/go-sqlite3 v1.14.28
+	github.com/antchfx/htmlquery v1.3.7
+	github.com/mattn/go-sqlite3 v1.14.53
 	github.com/oliverpool/unipdf/v3 v3.10.0
 	github.com/wailsapp/wails/v2 v2.17.1
+	golang.org/x/text v0.44.0
 	gopkg.in/yaml.v2 v2.4.0
-	pdf-crop v0.0.0-20260118232439-8dacb6478e28
+	pdf-crop v0.0.0-20260119002037-a672f983baa6
 )
 
-replace pdf-crop => github.com/tomvladik/pdf-crop v0.0.0-20260118232439-8dacb6478e28
+replace pdf-crop => github.com/tomvladik/pdf-crop v0.0.0-20260119002037-a672f983baa6
 
 require (
 	git.sr.ht/~jackmordaunt/go-toast/v2 v2.0.3 // indirect
@@ -31,7 +32,7 @@ require (
 )
 
 require (
-	github.com/antchfx/xpath v1.3.3 // indirect
+	github.com/antchfx/xpath v1.3.9 // indirect
 	github.com/bep/debounce v1.2.1 // indirect
 	github.com/davecgh/go-spew v1.1.1 // indirect
 	github.com/go-ole/go-ole v1.3.0 // indirect
@@ -64,9 +65,6 @@ require (
 	golang.org/x/image v0.41.0 // indirect
 	golang.org/x/net v0.60.0 // indirect
 	golang.org/x/sys v0.48.0 // indirect
-	golang.org/x/text v0.42.0
 	golang.org/x/xerrors v0.0.0-20240903120638-7835f813f4da // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
-
-// replace directive removed because it referenced a Windows-only path

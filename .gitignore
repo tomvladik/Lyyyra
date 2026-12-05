@@ -1,9 +1,13 @@
 # Build outputs
 build/bin/
 build/tmp/
-frontend/dist/
 lyyyra
 Lyyyra
+
+# Frontend
+frontend/dist/
+frontend/coverage/
+frontend/package.json.md5
 
 # Dependencies
 node_modules/
@@ -11,7 +15,6 @@ node_modules/
 
 # Coverage / reports
 coverage.*
-frontend/coverage/
 bin/*
 *.log
 
