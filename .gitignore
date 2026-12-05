@@ -1,10 +1,19 @@
 # Build outputs
-build/bin
-frontend/dist
+build/bin/
+build/tmp/
+frontend/dist/
 lyyyra
+Lyyyra
 
 # Dependencies
-node_modules
+node_modules/
+/vendor/
+
+# Coverage / reports
+coverage.*
+frontend/coverage/
+bin/*
+*.log
 
 # Debug/temporary
 __debug*
@@ -25,12 +34,3 @@ changeme
 # OS noise
 .DS_Store
 Thumbs.db
-
-# Logs
-*.log
-
-coverage.*
-frontend/coverage/*
-bin/*
-vendor/*
-build/*
