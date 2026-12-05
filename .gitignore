@@ -37,3 +37,4 @@ changeme
 # OS noise
 .DS_Store
 Thumbs.db
+*.syso
