@@ -1,19 +1,6 @@
 FROM mcr.microsoft.com/devcontainers/go:dev-1.26-bookworm@sha256:8dc737582c498e135eb048f865f55ce48254bfb26166e3f47f3b7da107e47f75
 
-ARG GO_VERSION=1.26.11
-ARG GO_SHA256_AMD64=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
-ARG GO_SHA256_ARM64=6c2f29b458b5add0835f18b776f69c8881a6d88428f1484a6da55755e620757e
-ARG NODE_VERSION=22.23.5
-ARG NODE_SHA256_AMD64=cdeb8670a0c81f51b4dc4ac61919f9b1ad917b304bf8221eb939570663d240f8
-ARG NODE_SHA256_ARM64=2babb9eb5264860d540849f4b064a6fbdebcdc323657d9d382ce23d313fd5e09
-ARG NPM_VERSION=11.1.0
-ARG TYPESCRIPT_VERSION=7.0.2
-ARG GOTESTSUM_VERSION=v1.13.0
-ARG GOLANGCI_LINT_VERSION=v2.10.1
-ARG GOPLS_VERSION=v0.21.0
-ARG WAILS_VERSION=v2.17.1
-ARG ACT_VERSION=v0.2.94
-ARG OPENCODE_VERSION=1.19.6
+COPY versions.env /etc/lyyyra/versions.env
 
 ENV DEBIAN_FRONTEND=noninteractive \
     NPM_CONFIG_UPDATE_NOTIFIER=false \
@@ -42,6 +29,7 @@ RUN set -eux; \
     rm -rf /var/lib/apt/lists/* /tmp/*
 
 RUN set -eux; \
+    . /etc/lyyyra/versions.env; \
     arch="$(dpkg --print-architecture)"; \
     case "$arch" in \
         amd64) goarch=amd64; gosum="$GO_SHA256_AMD64" ;; \
@@ -56,6 +44,7 @@ RUN set -eux; \
     go version
 
 RUN set -eux; \
+    . /etc/lyyyra/versions.env; \
     arch="$(dpkg --print-architecture)"; \
     case "$arch" in \
         amd64) narch=x64; nsum="$NODE_SHA256_AMD64" ;; \
@@ -70,21 +59,25 @@ RUN set -eux; \
     npm --version
 
 RUN set -eux; \
+    . /etc/lyyyra/versions.env; \
     npm install -g npm@${NPM_VERSION} typescript@${TYPESCRIPT_VERSION}
 
 RUN set -eux; \
+    . /etc/lyyyra/versions.env; \
     gosu vscode go install gotest.tools/gotestsum@${GOTESTSUM_VERSION}; \
     gosu vscode go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${GOLANGCI_LINT_VERSION}; \
     gosu vscode go install golang.org/x/tools/gopls@${GOPLS_VERSION}; \
     gosu vscode go install github.com/wailsapp/wails/v2/cmd/wails@${WAILS_VERSION}
 
 RUN set -eux; \
+    . /etc/lyyyra/versions.env; \
     curl -fsSL "https://github.com/nektos/act/releases/download/${ACT_VERSION}/act_Linux_x86_64.tar.gz" -o /tmp/act.tar.gz; \
     tar -xzf /tmp/act.tar.gz -C /usr/local/bin act; \
     chmod +x /usr/local/bin/act; \
     rm -f /tmp/act.tar.gz
 
 RUN set -eux; \
+    . /etc/lyyyra/versions.env; \
     export HOME=/tmp/opencode-home; \
     mkdir -p "$HOME"; \
     curl -fsSL https://opencode.ai/install | bash -s -- --version ${OPENCODE_VERSION}; \

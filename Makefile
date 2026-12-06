@@ -15,11 +15,7 @@ WEBKIT_TAG ?= webkit2_41
 GO_DEV_TAGS ?= dev $(WEBKIT_TAG)
 GO_PROD_TAGS ?= $(WEBKIT_TAG)
 
-GOTESTSUM_VERSION ?= v1.13.0
-GOLANGCI_LINT_VERSION ?= v2.10.1
-ACT_VERSION ?= v0.2.94
-WAILS_VERSION ?= v2.17.1
-VITEST_COVERAGE_VERSION ?= 4.1.12
+include .devcontainer/versions.env
 
 # CGO configuration for go-mupdf (PDF rendering)
 CGO_ENABLED ?= 1

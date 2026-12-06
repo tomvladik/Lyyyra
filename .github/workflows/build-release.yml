@@ -11,10 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NODE_VERSION: '22.23.5'
   GO_VERSION_FILE: go.mod
-  WAILS_VERSION: v2.17.1
-  GOLANGCI_LINT_VERSION: v2.10.1
 
 permissions:
   contents: read
@@ -22,9 +19,37 @@ permissions:
   pull-requests: write
 
 jobs:
+  versions:
+    name: Load Tool Versions
+    runs-on: ubuntu-latest
+    outputs:
+      node: ${{ steps.load.outputs.node }}
+      npm: ${{ steps.load.outputs.npm }}
+      gotestsum: ${{ steps.load.outputs.gotestsum }}
+      wails: ${{ steps.load.outputs.wails }}
+      golangci_lint: ${{ steps.load.outputs.golangci_lint }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read shared versions
+        id: load
+        run: |
+          set -a
+          . .devcontainer/versions.env
+          set +a
+          {
+            echo "node=$NODE_VERSION"
+            echo "npm=$NPM_VERSION"
+            echo "gotestsum=$GOTESTSUM_VERSION"
+            echo "wails=$WAILS_VERSION"
+            echo "golangci_lint=$GOLANGCI_LINT_VERSION"
+          } >> "$GITHUB_OUTPUT"
+
   test:
     name: Run Tests
     runs-on: ubuntu-latest
+    needs: versions
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -38,9 +63,12 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version: ${{ needs.versions.outputs.node }}
           cache: 'npm'
           cache-dependency-path: frontend/package-lock.json
+
+      - name: Pin npm version
+        run: npm install -g npm@${{ needs.versions.outputs.npm }}
 
       - name: Install frontend dependencies
         run: npm ci
@@ -135,13 +163,13 @@ jobs:
           retention-days: 1
 
       - name: Install golangci-lint
-        run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${{ env.GOLANGCI_LINT_VERSION }}
+        run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${{ needs.versions.outputs.golangci_lint }}
       - name: Lint Go code
         run: golangci-lint run ./internal/... -v
 
       - name: Run Go tests with coverage
         run: |
-          go install gotest.tools/gotestsum@v1.13.0
+          go install gotest.tools/gotestsum@${{ needs.versions.outputs.gotestsum }}
           gotestsum --format testname --junitfile go-test-results.xml -- -coverprofile=coverage.out ./internal/...
           go tool cover -func=coverage.out | tee coverage.txt
           go tool cover -html=coverage.out -o coverage.html
@@ -274,7 +302,7 @@ jobs:
   build-windows:
     name: Build Windows (Native MSVC)
     runs-on: windows-latest
-    needs: test
+    needs: [test, versions]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -282,15 +310,18 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version-file: ${{ env.GO_VERSION_FILE }}
           cache: true
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version: ${{ needs.versions.outputs.node }}
           cache: 'npm'
           cache-dependency-path: frontend/package-lock.json
+
+      - name: Pin npm version
+        run: npm install -g npm@${{ needs.versions.outputs.npm }}
 
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
@@ -304,7 +335,7 @@ jobs:
         working-directory: frontend
 
       - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@${{ env.WAILS_VERSION }}
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@${{ needs.versions.outputs.wails }}
 
       - name: Build Windows application
         env:
@@ -334,7 +365,7 @@ jobs:
   build:
     name: Build ${{ matrix.platform }}
     runs-on: ${{ matrix.runner }}
-    needs: test
+    needs: [test, versions]
     strategy:
       matrix:
         include:
@@ -357,7 +388,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version-file: ${{ env.GO_VERSION_FILE }}
           cache: true
 
       - name: Download frontend dist
@@ -373,7 +404,7 @@ jobs:
           sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
 
       - name: Install Wails CLI
-        run: go install github.com/wailsapp/wails/v2/cmd/wails@${{ env.WAILS_VERSION }}
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@${{ needs.versions.outputs.wails }}
 
       - name: Build application
         env:
